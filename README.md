@@ -95,7 +95,7 @@ Open **Admin Panel → Hurakan Theme → Mail** and select **Resend API** as the
 - [x] Scheduled announcements and maintenance mode with an optional end time.
 - [x] Optional public registration and email sign-in codes.
 - [x] Resend API integration with custom email templates and live previews.
-- [x] Automated installation with backups of modified files.
+- [x] Install or remove Hurakan with Bash scripts that verify backups and preserve maintenance mode.
 
 ---
 
@@ -103,14 +103,20 @@ Open **Admin Panel → Hurakan Theme → Mail** and select **Resend API** as the
 
 Back up your Panel files and database first. Use a working Pterodactyl installation with all Panel migrations applied. The React interface requires Yarn Classic 1.x and a Node.js version supported by your Panel.
 
-Connect over SSH and run these commands in Bash. Change the Panel path if needed.
+If you already have the source code or an extracted archive, open the theme folder in Bash and run the installer directly. Change the Panel path if needed.
+
+```bash
+bash install.sh /var/www/pterodactyl
+```
+
+To download and install the latest published release over SSH, run the command below. Keep the extracted `hurakan-theme` directory for future updates and removal.
 
 ```bash
 set -o pipefail && cd /var/www/pterodactyl &&
-curl -fsSL https://github.com/88JC/Hurakan-Theme/releases/latest/download/panel.tar.gz | tar -xz && bash hurakan-theme/install.sh "$PWD"
+curl -fsSL https://github.com/88JC/Hurakan-Theme/releases/latest/download/panel.tar.gz | tar -xz && bash hurakan-theme/install.sh
 ```
 
-The installer checks compatibility, backs up changed files in `storage/hurakan-backups/`, and manages maintenance mode during installation. If the Panel was already offline, it stays offline.
+The installer checks compatibility, backs up changed files and compiled assets in `storage/hurakan-backups/`, and builds the React interface when supported. Keep the entire backup directory, including `current.json`. Updates reuse the original backups. Both scripts preserve the Panel's maintenance status.
 
 <details>
 <summary>Manual installation via SFTP</summary>
@@ -128,13 +134,10 @@ bash "$HOME/hurakan-theme/install.sh" /var/www/pterodactyl
 <details>
 <summary>Installation checks and recovery</summary>
 
-Use the PHP CLI supported by your Panel. Check dependencies and look for pending migrations before installing.
+To check an extracted installer without applying changes, run these commands from the Panel directory.
 
 ```bash
-php -v
-php artisan migrate:status
-node -v
-yarn --version
+bash hurakan-theme/install.sh --check
 ```
 
 Color-only installations skip Node.js and Yarn. Hurakan does not run database migrations.
@@ -144,6 +147,36 @@ If a build fails, the installer tries to restore the previous files and maintena
 </details>
 
 On Panel 1.11–1.15, sign in as a root administrator and open **Admin Panel → Hurakan Theme**. For color-only installations, refresh the dashboard.
+
+## Uninstallation
+
+Back up your Panel first. From the theme folder, run `bash uninstall.sh /var/www/pterodactyl --check` to verify the backups, then `bash uninstall.sh /var/www/pterodactyl` to restore the original files.
+
+If you used the SSH download command above, run both steps from the Panel directory.
+
+```bash
+cd /var/www/pterodactyl &&
+bash hurakan-theme/uninstall.sh --check &&
+bash hurakan-theme/uninstall.sh
+```
+
+For an SFTP installation, run `bash "$HOME/hurakan-theme/uninstall.sh" /var/www/pterodactyl`. Both scripts accept an explicit Panel path.
+
+Uninstall restores tracked files, removes files added by the theme, and keeps the database, theme settings, and backups. If a tracked file or its backup has changed, the script stops. Save your local edits separately before resolving the conflict.
+
+<details>
+<summary>Earlier installations without current.json</summary>
+
+Extract the latest Hurakan archive and locate the **first** installation backup under `storage/hurakan-backups/`. It must contain `changes.json` and the original Panel files. Replace `install-XXXXXXXX` with its directory name.
+
+```bash
+bash hurakan-theme/uninstall.sh --backup install-XXXXXXXX --check
+bash hurakan-theme/uninstall.sh --backup install-XXXXXXXX
+```
+
+Legacy backups lack file hashes. Review the backup manually before restoring it. Post-install edits may be overwritten, and unused compiled assets may remain. If the original backup is missing, restore your own pre-installation backup. To update a legacy installation instead, pass the same `--backup` option to `install.sh`.
+
+</details>
 
 ---
 
