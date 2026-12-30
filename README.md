@@ -147,6 +147,19 @@ On Panel 1.11–1.15, sign in as a root administrator and open **Admin Panel →
 
 ---
 
+## Releases
+
+Pushes to `main` publish one release for the highest version bump since the last stable release. GitHub Actions generates release notes and attaches `panel.tar.gz` and its SHA-256 checksum.
+
+| Commit example | Version change |
+| --- | --- |
+| `fix(files): align the menu` | Patch |
+| `feat(console): add log filters` | Minor |
+| `feat(api)!: remove a setting` | Major |
+| `docs: update installation steps` | No release |
+
+`perf:` and `revert:` also trigger a patch. A `BREAKING CHANGE:` footer triggers a major release. When squash merging, use the same format for the final commit.
+
 ## Documentation
 
 * [Panel Documentation](https://pterodactyl.io/panel/1.0/getting_started.html)

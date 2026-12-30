@@ -1,19 +1,40 @@
-name: Package Hurakan
+name: Hurakan Auto Release
 
 on:
+  push:
+    branches: [main]
+  workflow_dispatch:
   release:
     types: [published]
+
+concurrency:
+  group: hurakan-release
+  cancel-in-progress: false
 
 permissions:
   contents: write
 
 jobs:
   package:
+    if: github.event_name == 'release' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
+
+      - name: Test version rules
+        run: node --test .github/scripts/release.test.cjs
+
+      - name: Determine next version and prepare changelog
+        id: version
+        if: github.event_name != 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          node .github/scripts/release.cjs "$latest"
 
       - name: Build and check the installer archive
         shell: bash
@@ -31,7 +52,23 @@ jobs:
           done
           sha256sum panel.tar.gz > panel.tar.gz.sha256
 
-      - name: Attach installer and checksum to the published release
+      - name: Publish release with installer and checksum
+        if: steps.version.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [[ "$head" != "$GITHUB_SHA" ]]; then
+            echo "A newer push to main will include these changes."
+            exit 0
+          fi
+          gh release create "$TAG" panel.tar.gz panel.tar.gz.sha256 \
+            --target "$GITHUB_SHA" --title "Hurakan Theme $TAG" --latest \
+            --notes-file release-notes.md
+
+      - name: Attach installer and checksum to a manually published release
+        if: github.event_name == 'release'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
