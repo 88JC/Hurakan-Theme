@@ -40,14 +40,21 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          tar -czf panel.tar.gz --transform='s,^,hurakan-theme/,' LICENSE install.php install.sh laravel production public src
+          tar -czf panel.tar.gz --transform='s,^,hurakan-theme/,' \
+            LICENSE THIRD-PARTY-NOTICES.md licenses install.php install.sh laravel production public src
           check="$(mktemp -d)"
           tar -xzf panel.tar.gz -C "$check"
           bash -n "$check/hurakan-theme/install.sh"
           php -l "$check/hurakan-theme/install.php"
           php -l "$check/hurakan-theme/production/panel-check.php"
           php -l "$check/hurakan-theme/production/write-install.php"
-          for dir in laravel production public src; do
+          for notice in LICENSE THIRD-PARTY-NOTICES.md licenses/Pterodactyl-MIT.md \
+            public/vendor/console-fonts/{fira-code,jetbrains-mono}-LICENSE.txt \
+            public/vendor/font-awesome/{MIT.txt,OFL.txt,README.md}; do
+            test -s "$check/hurakan-theme/$notice"
+            cmp "$notice" "$check/hurakan-theme/$notice"
+          done
+          for dir in licenses laravel production public src; do
             diff -qr "$dir" "$check/hurakan-theme/$dir"
           done
           sha256sum panel.tar.gz > panel.tar.gz.sha256

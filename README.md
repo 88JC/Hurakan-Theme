@@ -171,7 +171,10 @@ Pushes to `main` publish one release for the highest version bump since the last
 
 ## License
 
+Pterodactyl® Panel code is licensed under the [MIT License](licenses/Pterodactyl-MIT.md). Copyright © Dane Everitt and contributors.
+
 > Hurakan Theme is an independent project and is not affiliated with Pterodactyl® or its contributors.
 
-- Pterodactyl® Panel — [MIT License](https://github.com/pterodactyl/panel/blob/v1.15.3/LICENSE.md)
-- Hurakan Theme — [GNU AGPLv3 License](LICENSE)
+Hurakan Theme's original code and modifications are licensed under the [GNU AGPLv3](LICENSE).
+
+See [Third-party notices](THIRD-PARTY-NOTICES.md) for bundled fonts, icons, and other credits.
