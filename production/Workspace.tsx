@@ -11,6 +11,8 @@ import getFile from '@/api/server/files/getFileContents';
 import saveFile from '@/api/server/files/saveFileContents';
 import loadDirectory, { FileObject } from '@/api/server/files/loadDirectory';
 import modes from '@/modes';
+import ImagePreview, { isImage } from './ImagePreview';
+import ImageIcon from './Icon';
 import { FontAwesomeIcon as Icon } from '@fortawesome/react-fontawesome';
 import { faFolder, faFileAlt, faColumns, faSearch, faTimes, faSave, faPlus, faCopy } from '@fortawesome/free-solid-svg-icons';
 
@@ -35,6 +37,9 @@ function Folder({ uuid, path, active, openFile, canRead }: {
         {error && <p role="alert">{error}</p>}
         {items.map(file => {
             const child = join(path, file.name);
+            if (canRead && isImage(file)) return <ImagePreview key={child} name={file.name} path={child} className="code-leaf">
+                <ImageIcon name="image"/>{file.name}
+            </ImagePreview>;
             return file.isFile ?
                 <button type="button" className="code-leaf" key={child} title={file.name}
                     aria-current={active === child ? 'page' : undefined}
@@ -199,6 +204,7 @@ function Editor({ uuid, serverName, base, list, read, create, update, fresh, pat
             if (hasChanges || busy) { e.preventDefault(); e.returnValue = ''; }
         };
         const shortcut = (e: KeyboardEvent) => {
+            if (document.querySelector('.hk-image-preview[open]')) return;
             const key = e.key.toLowerCase();
             if (e.altKey && key === 'z') { e.preventDefault(); setWrap(w => !w); }
             if (!e.ctrlKey && !e.metaKey) return;

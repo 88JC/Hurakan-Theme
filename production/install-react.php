@@ -63,7 +63,7 @@ $changes['resources/scripts/components/hurakan/serverSubtitle.ts'] = readSource(
 $changes['resources/scripts/components/hurakan/preferences.ts'] = readSource(__DIR__ . '/preferences.ts');
 // Webpack 5 no longer polyfills Node's path. Match the Panel's own file manager.
 $usePathe = str_contains(readSource("$root/resources/scripts/components/server/files/FileObjectRow.tsx"), "from 'pathe'");
-foreach (['Navigation', 'ServerCard', 'Workspace', 'ResourceStrip', 'ConsoleTools', 'Icon', 'FileBrowser', 'BackupForm', 'Endpoint'] as $component) {
+foreach (['Navigation', 'ServerCard', 'Workspace', 'ResourceStrip', 'ConsoleTools', 'Icon', 'FileBrowser', 'ImagePreview', 'FileMenu', 'BackupForm', 'Endpoint'] as $component) {
     $tsx = readSource(__DIR__ . "/$component.tsx");
     $changes["resources/scripts/components/hurakan/$component.tsx"] = $usePathe
         ? str_replace("from 'path'", "from 'pathe'", $tsx)
@@ -340,7 +340,22 @@ hurakanEdit('components/server/startup/StartupContainer.tsx', [
     ["<TitledGreyBox title={'Docker Image'}", "<TitledGreyBox title={'Runtime Image'}"],
     ['>Variables</h3>', '>Variables</h3><p className="hk-autosave">Editable variables save automatically after you make a change.</p>'],
 ]);
+hurakanEdit('components/server/files/FileDropdownMenu.tsx', [
+    ["import DropdownMenu from '@/components/elements/DropdownMenu';", "import DropdownMenu from '@/components/hurakan/FileMenu';"],
+    ['const StyledRow = styled.div', 'const StyledRow = styled.button'],
+    ['interface RowProps extends React.HTMLAttributes<HTMLDivElement>', 'interface RowProps extends React.HTMLAttributes<HTMLButtonElement>'],
+    ['<StyledRow {...props}>', '<StyledRow type="button" className={props.$danger ? "hk-delete" : undefined} {...props}>'],
+    ['<div css={tw`px-4 py-2 hover:text-white`} onClick={onClick}>', '<div className="hk-file-toggle">'],
+    ['<FontAwesomeIcon icon={faEllipsisH} />', '<button type="button" aria-label={"Actions for " + file.name} onClick={onClick}><FontAwesomeIcon icon={faEllipsisH} /></button>'],
+]);
 hurakanEdit('components/server/files/FileObjectRow.tsx', [
+    ["import FileDropdownMenu from", "import ImagePreview, { isImage } from '@/components/hurakan/ImagePreview';\nimport FileDropdownMenu from"],
+    ['const match = useRouteMatch();', <<<'TSX'
+const match = useRouteMatch();
+    if (canReadContents && isImage(file)) {
+        return <ImagePreview className={styles.details} path={join(directory, file.name)} name={file.name}>{children}</ImagePreview>;
+    }
+TSX],
     ['className={styles.file_row}', 'className={styles.file_row + " hk-file-row"}'],
     [<<<'TSX'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -356,7 +371,8 @@ TSX, "import Icon from '@/components/hurakan/Icon';"],
                 )}
 TSX, <<<'TSX'
                 <Icon name={!file.isFile ? 'folder' : file.isSymlink ? 'external' : file.isArchiveType() ? 'archive' : file.isEditable() ? 'file' : 'binary'}/>
-TSX],
+TSX, "isImage(file) ? 'image'"],
+    ["file.isSymlink ? 'external' : file.isArchiveType()", "file.isSymlink ? 'external' : isImage(file) ? 'image' : file.isArchiveType()"],
     ['{file.name}</div>', <<<'TSX'
 {file.name}</div>
             <code className="hk-file-mode">{file.mode}</code>

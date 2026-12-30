@@ -6,6 +6,7 @@ import { encodePathSegments } from '@/helpers';
 import { usePermissions } from '@/plugins/usePermissions';
 import { ServerContext } from '@/state/server';
 import Icon from './Icon';
+import ImagePreview, { isImage } from './ImagePreview';
 
 export default function FileBrowser({ files, children }: React.PropsWithChildren<{ files?: FileObject[] }>) {
     const [open, setOpen] = useState(() => window.innerWidth > 820);
@@ -15,7 +16,10 @@ export default function FileBrowser({ files, children }: React.PropsWithChildren
     useEffect(() => {
         const desktop = window.matchMedia('(min-width:821px)');
         const resize = () => setOpen(desktop.matches);
-        const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+        const escape = (e: KeyboardEvent) => {
+            if (e.key === 'Escape' && !desktop.matches && !e.defaultPrevented &&
+                !document.querySelector('dialog[open], [role="dialog"], .hk-image-preview')) setOpen(false);
+        };
         desktop.addEventListener('change', resize);
         window.addEventListener('keydown', escape);
         return () => {
@@ -36,6 +40,9 @@ export default function FileBrowser({ files, children }: React.PropsWithChildren
             {read && <Link to={base + '#/'}><Icon name="folder"/>container</Link>}
             {read && directory !== '/' && <Link to={base + '#' + encodePathSegments(join(directory, '..'))}>..</Link>}
             {entries.map(file => {
+                if (contents && isImage(file)) return <ImagePreview key={file.key} path={join(directory, file.name)} name={file.name}>
+                    <Icon name="image"/><span>{file.name}</span>
+                </ImagePreview>;
                 const label = <><Icon name={file.isFile ? 'file' : 'folder'}/><span>{file.name}</span></>;
                 const href = base + (file.isFile ? '/edit' : '') + '#' + encodePathSegments(join(directory, file.name));
                 return (file.isFile ? contents && file.isEditable() : read)

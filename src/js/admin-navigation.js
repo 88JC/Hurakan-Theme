@@ -6,9 +6,22 @@
     const shade = document.querySelector('.hk-admin-shade');
     const mobile = matchMedia('(max-width: 820px)');
     const mode = JSON.parse(document.getElementById('hk-options').textContent).sidebar;
-    const key = 'hurakan.admin.compact.' + mode;
-    let compact = mode !== 'expanded';
-    try { if (sessionStorage.getItem(key) !== null) compact = sessionStorage.getItem(key) === 'true'; } catch {}
+    const desktopKey = 'hurakan.admin.compact.' + mode;
+    const mobileKey = 'hurakan.admin.mobile.open';
+    function preference(key, fallback) {
+        try {
+            const value = sessionStorage.getItem(key);
+            if (value !== null) return value === 'true';
+        } catch {}
+        return fallback;
+    }
+    function remember(key, value) {
+        try { sessionStorage.setItem(key, String(value)); } catch {}
+    }
+    let compact = preference(desktopKey, mode === 'compact');
+    const reloading = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+    let mobileOpen = reloading && mobile.matches && preference(mobileKey, false);
+    if (!mobileOpen) remember(mobileKey, false);
 
     // Keep AdminLTE's layout and scrolling, without its automatic expand-on-hover.
     rail.id = 'hk-admin-navigation';
@@ -21,31 +34,37 @@
         if (link.parentElement.classList.contains('active')) link.setAttribute('aria-current', 'page');
     });
 
-    function render(open = false) {
+    function render() {
         const small = mobile.matches;
+        const open = small && mobileOpen;
         const folded = !small && compact;
         document.body.classList.toggle('hk-admin-compact', folded);
-        document.body.classList.toggle('hk-admin-open', small && open);
+        document.body.classList.toggle('hk-admin-open', open);
         rail.inert = small && !open;
-        menu.setAttribute('aria-expanded', String(small && open));
+        menu.setAttribute('aria-expanded', String(open));
         toggle.setAttribute('aria-expanded', String(small ? open : !folded));
         toggle.title = small ? 'Close navigation' : folded ? 'Expand sidebar' : 'Collapse sidebar';
         toggle.setAttribute('aria-label', toggle.title);
         toggle.querySelector('use').setAttribute('href', '/themes/hurakan/icons.svg#i-' + (small ? 'close' : 'columns'));
-        if (small && open) toggle.focus();
+        if (open) toggle.focus();
+    }
+    function setMobileOpen(value) {
+        mobileOpen = value;
+        remember(mobileKey, value);
+        render();
     }
     function close() {
-        render();
+        setMobileOpen(false);
         menu.focus();
     }
     toggle.addEventListener('click', event => {
         event.stopPropagation();
         if (mobile.matches) return close();
         compact = !compact;
-        try { sessionStorage.setItem(key, String(compact)); } catch {}
+        remember(desktopKey, compact);
         render();
     });
-    menu.addEventListener('click', () => render(true));
+    menu.addEventListener('click', () => setMobileOpen(true));
     shade.addEventListener('click', close);
     document.addEventListener('keydown', event => {
         if (!document.body.classList.contains('hk-admin-open')) return;
@@ -57,7 +76,11 @@
             (event.shiftKey ? last : toggle).focus();
         }
     });
-    mobile.addEventListener('change', () => render());
-    window.addEventListener('pageshow', () => render());
+    mobile.addEventListener('change', () => setMobileOpen(false));
+    window.addEventListener('pageshow', event => {
+        if (!event.persisted) return;
+        compact = preference(desktopKey, compact);
+        setMobileOpen(false);
+    });
     render();
 })();

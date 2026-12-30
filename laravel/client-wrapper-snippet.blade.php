@@ -36,11 +36,11 @@
 @if(request()->is('admin', 'admin/*'))
     <link rel="stylesheet" href="{{ asset('themes/hurakan/font-awesome/css/font-awesome.min.css') }}">
     <link rel="stylesheet" href="{{ asset('themes/hurakan/src/css/admin-panel.css') }}?v=33">
-    <script defer src="{{ asset('themes/hurakan/src/js/admin-navigation.js') }}?v=3"></script>
+    <script defer src="{{ asset('themes/hurakan/src/js/admin-navigation.js') }}?v=4"></script>
 @else
     <link rel="stylesheet" href="{{ asset('themes/hurakan/src/css/shared.css') }}?v=3">
     <link rel="stylesheet" href="{{ asset('themes/hurakan/src/css/editor.css') }}?v=5">
-    <link rel="stylesheet" href="{{ asset('themes/hurakan/src/css/client.css') }}?v=30">
+    <link rel="stylesheet" href="{{ asset('themes/hurakan/src/css/client.css') }}?v=31">
 @endif
 <link rel="stylesheet" href="{{ asset('themes/hurakan/src/css/preferences.css') }}?v=8">
 <style>
