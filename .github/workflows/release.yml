@@ -1,0 +1,38 @@
+name: Package Hurakan
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build and check the installer archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          tar -czf panel.tar.gz --transform='s,^,hurakan-theme/,' LICENSE install.php install.sh laravel production public src
+          check="$(mktemp -d)"
+          tar -xzf panel.tar.gz -C "$check"
+          bash -n "$check/hurakan-theme/install.sh"
+          php -l "$check/hurakan-theme/install.php"
+          php -l "$check/hurakan-theme/production/panel-check.php"
+          php -l "$check/hurakan-theme/production/write-install.php"
+          for dir in laravel production public src; do
+            diff -qr "$dir" "$check/hurakan-theme/$dir"
+          done
+          sha256sum panel.tar.gz > panel.tar.gz.sha256
+
+      - name: Attach installer and checksum to the published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" panel.tar.gz panel.tar.gz.sha256

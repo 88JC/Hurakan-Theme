@@ -1,0 +1,165 @@
+/* Hurakan Dark Glass design tokens and WCAG AA verified color variables. */
+:root {
+    --hk-bg-ground: #080a14;
+    --hk-surface: rgba(19, 23, 41, 0.78);
+    --hk-surface-solid: #131729;
+    --hk-surface-hover: rgba(26, 32, 56, 0.88);
+    --hk-surface-hover-solid: #1a2038;
+    --hk-surface-active: #222946;
+    --hk-surface-selected: #2a3358;
+
+    --hk-text: #eef0f8;
+    --hk-text-muted: #b4bdd6;
+    --hk-accent: #7b8cff;
+    --hk-accent-hover: #94a2ff;
+    --hk-accent-text: #9ba8ff;
+    --hk-btn-bg: #252e4f;
+    --hk-btn-hover: #323e6b;
+
+    --hk-border: #7885ab;
+    --hk-border-subtle: rgba(120, 133, 171, 0.42);
+    --hk-scroll-thumb: #606fa8;
+    --hk-glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    --hk-focus: var(--hk-accent);
+    --hk-accent-rgb: 123, 140, 255;
+
+    --hk-online: #34d399;
+    --hk-online-hover: #10b981;
+    --hk-warning: #fbbf24;
+    --hk-warning-hover: #f59e0b;
+    --hk-danger: #f87171;
+    --hk-danger-hover: #ef4444;
+    --hk-offline: #94a3b8;
+
+    --hk-running-rgb: 52, 211, 153;
+    --hk-starting-rgb: 251, 191, 36;
+    --hk-offline-rgb: 148, 163, 184;
+
+    --hk-radius: 10px;
+    --hk-radius-sm: clamp(3px, calc(var(--hk-radius) * .6), 11px);
+    --hk-radius-pill: 999px;
+
+    --hk-rail-width: 76px;
+    --hk-admin-sidebar-width: 242px;
+    --hk-glass-blur: blur(22px) saturate(145%);
+    --hk-overlay-shadow: 0 22px 52px rgba(0, 0, 0, 0.72);
+
+    --hk-font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --hk-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* Keep the draggable area wider than the visible thumb. */
+@media (forced-colors: none) {
+    @supports selector(::-webkit-scrollbar) {
+        html:root .hk-links, html:root #code-tabs, html:root .hk-rail-inner { scrollbar-width:auto; }
+        html:root ::-webkit-scrollbar, html:root::-webkit-scrollbar {
+            width:12px; height:12px; background:transparent;
+        }
+        html:root ::-webkit-scrollbar-button, html:root::-webkit-scrollbar-button {
+            display:none; width:0; height:0;
+        }
+        html:root ::-webkit-scrollbar-track, html:root ::-webkit-scrollbar-corner {
+            background:transparent;
+        }
+        html:root::-webkit-scrollbar-track, html:root::-webkit-scrollbar-corner,
+        html:root body.skin-blue::-webkit-scrollbar-track, html:root body.skin-blue::-webkit-scrollbar-corner {
+            background:var(--hk-bg-ground);
+        }
+        html:root ::-webkit-scrollbar-track-piece, html:root::-webkit-scrollbar-track-piece {
+            margin:0;
+        }
+        html:root ::-webkit-scrollbar-thumb, html:root::-webkit-scrollbar-thumb {
+            background:var(--hk-scroll-thumb);
+            background-clip:padding-box;
+            border:3px solid transparent;
+            border-radius:var(--hk-radius-pill);
+            box-shadow:none;
+            min-height:32px; min-width:32px;
+        }
+        html:root ::-webkit-scrollbar-thumb:hover, html:root::-webkit-scrollbar-thumb:hover {
+            background-color:var(--hk-accent);
+        }
+        html:root ::-webkit-scrollbar-thumb:active, html:root::-webkit-scrollbar-thumb:active {
+            background-color:var(--hk-accent-hover);
+        }
+    }
+    @supports not selector(::-webkit-scrollbar) {
+        html { scrollbar-width:thin; scrollbar-color:var(--hk-scroll-thumb) var(--hk-bg-ground); }
+    }
+    body.skin-blue .main-sidebar .slimScrollBar {
+        background:var(--hk-scroll-thumb) !important;
+        border-radius:var(--hk-radius-pill) !important;
+        opacity:1 !important;
+    }
+    body.skin-blue .main-sidebar .slimScrollBar:hover { background:var(--hk-accent) !important; }
+}
+
+body.is-wide-rail {
+    --hk-rail-width: 220px;
+}
+
+body.is-admin-collapsed {
+    --hk-admin-sidebar-width: 0px;
+}
+
+html.hk-wallpaper {
+    --hk-wall-tint: linear-gradient(rgba(8,10,20,.35), rgba(8,10,20,.5));
+    --hk-wall-surface: rgba(13,17,34,.72);
+    --hk-wall-blur: blur(10px) saturate(125%);
+}
+html.hk-wallpaper body {
+    background: var(--hk-wall-tint),
+        var(--hk-wallpaper) center / cover no-repeat fixed var(--hk-bg-ground) !important;
+}
+html.hk-wallpaper body.skin-blue :is(.wrapper, .content-wrapper) { background: transparent !important; }
+
+/* Keep the terminal, editor, dialogs and floating menus on their solid surfaces. */
+html.hk-wallpaper #app .w-full.bg-neutral-900.shadow-md.overflow-x-auto,
+html.hk-wallpaper #app :is(.hk-links,.hk-dock),
+html.hk-wallpaper :is(.hk-server-card,.hk-auth-box,.resource),
+html.hk-wallpaper body.skin-blue :is(.main-header,.main-sidebar,.main-footer,.ov-kpi,.ov-panel,.hk-preferences section),
+html.hk-wallpaper body.skin-blue .content .box {
+    background: var(--hk-wall-surface) !important;
+    -webkit-backdrop-filter: var(--hk-wall-blur);
+    backdrop-filter: var(--hk-wall-blur);
+}
+
+html.hk-wallpaper #app :is(.hk-dashboard-title,.hk-page-heading,.console-head),
+html.hk-wallpaper body.skin-blue .content-header {
+    background: var(--hk-wall-surface);
+    padding: 14px 16px;
+    border-radius: var(--hk-radius);
+}
+
+/* Avoid creating containing blocks around fixed controls and long lists. */
+html.hk-wallpaper #app .hk-page :is(.hk-panel,.hk-row:not(:hover)),
+html.hk-wallpaper .hk-server-card .metric-pill,
+html.hk-wallpaper body.skin-blue .content .box :is(.box-header,.box-footer),
+html.hk-wallpaper body.skin-blue .sidebar-menu > li.header {
+    background: var(--hk-wall-surface);
+}
+@media (max-width: 768px) {
+    html.hk-wallpaper { --hk-wall-blur: blur(5px); }
+}
+@media (prefers-reduced-transparency: reduce) {
+    html.hk-wallpaper {
+        --hk-wall-blur: none;
+        --hk-wall-surface: var(--hk-surface-solid);
+        --hk-wall-tint: linear-gradient(#080a14cc, #080a14cc);
+    }
+}
+
+#background-preview { margin: 12px 0 0; max-width: 720px; }
+#background-preview figcaption { margin-bottom: 6px; font-weight: 600; }
+#background-preview > div {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    height: clamp(130px, 20vw, 220px);
+    overflow: hidden;
+    border: 1px solid var(--hk-border-subtle);
+    border-radius: var(--hk-radius);
+    color: var(--hk-text-muted);
+    background: radial-gradient(ellipse at top left, rgba(var(--hk-accent-rgb), .12), transparent 65%), var(--hk-bg-ground);
+}
+#background-preview img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 960" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="arc" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#747cff" stop-opacity=".12"/>
+      <stop offset=".2" stop-color="#95adff" stop-opacity=".58"/>
+      <stop offset=".5" stop-color="#575fd5" stop-opacity=".08"/>
+      <stop offset=".83" stop-color="#939bff" stop-opacity=".52"/>
+      <stop offset="1" stop-color="#818cff" stop-opacity=".12"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#acbbff" stop-opacity=".68"/>
+      <stop offset=".19" stop-color="#778aff" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#5663ff" stop-opacity="0"/>
+    </radialGradient>
+    <g id="node">
+      <circle r="23" fill="url(#glow)"/>
+      <circle r="3" fill="#c1d1ff"/>
+    </g>
+    <g id="orbits" fill="none" stroke="url(#arc)">
+      <ellipse rx="1100" ry="366" stroke-width="1.3"/>
+      <ellipse rx="1130" ry="383" opacity=".56"/>
+      <ellipse rx="1160" ry="403" opacity=".34"/>
+      <ellipse rx="1190" ry="426" opacity=".21"/>
+      <ellipse rx="1050" ry="330" stroke-dasharray="3 10" opacity=".58"/>
+    </g>
+    <pattern id="stars" width="527" height="359" patternUnits="userSpaceOnUse" fill="#b6caff">
+      <path d="M21 27h2v2h-2zM148 186h1v1h-1zM430 271h1v1h-1zM480 110h2v2h-2zM117 329h1v1h-1zM342 57h1v1h-1zM392 155h1v1h-1zM64 236h1v1h-1z"/>
+      <circle cx="235" cy="114" r="1.5"/><circle cx="307" cy="292" r="1"/>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#stars)" opacity=".45"/>
+  <g transform="translate(960 480) rotate(-18)">
+    <use href="#orbits"/>
+    <use href="#node" x="-880" y="-219.6"/>
+    <use href="#node" x="880" y="219.6"/>
+    <use href="#node" x="550" y="-317"/>
+    <use href="#node" x="-550" y="317"/>
+  </g>
+  <g transform="translate(960 480) rotate(23)" opacity=".48">
+    <ellipse rx="1070" ry="344" fill="none" stroke="url(#arc)"/>
+    <ellipse rx="1100" ry="372" fill="none" stroke="url(#arc)" opacity=".38"/>
+    <use href="#node" x="856" y="-206.4"/>
+    <use href="#node" x="-856" y="206.4"/>
+  </g>
+</svg>

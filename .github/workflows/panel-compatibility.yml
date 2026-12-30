@@ -1,0 +1,55 @@
+name: Panel compatibility
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  panel:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        release: ['1.0.0', '1.10.4', '1.11.0', '1.11.11', '1.12.4', '1.13.0', '1.14.1', '1.15.3', '2.0.0', 'latest']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch upstream source
+        shell: bash
+        env:
+          RELEASE: ${{ matrix.release }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="v$RELEASE"
+          if [[ $RELEASE == latest ]]; then
+            tag="$(gh api repos/pterodactyl/panel/releases/latest --jq .tag_name)"
+          fi
+          [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "Testing $tag"
+          mkdir panel
+          curl -fsSL --retry 3 "https://codeload.github.com/pterodactyl/panel/tar.gz/refs/tags/$tag" | tar xz -C panel --strip-components=1
+          case "$tag" in
+            v1.[0-9].*|v1.10.*) mode=palette-legacy ;;
+            v1.*) mode=react ;;
+            v2.*) mode=palette-v2 ;;
+            *) exit 1 ;;
+          esac
+          echo "MODE=$mode" >> "$GITHUB_ENV"
+      - name: Check source, backups and repeated installation
+        run: node tests/compatibility.cjs panel "$MODE"
+      - name: Compile the themed frontend
+        if: env.MODE == 'react'
+        working-directory: panel
+        run: |
+          php ../install.php "$PWD"
+          yarn install --frozen-lockfile --non-interactive --production=false
+          NODE_OPTIONS=--openssl-legacy-provider NODE_ENV=production yarn run webpack --mode production
+          test -s public/assets/manifest.json
+      - name: Test Laravel with in-memory SQLite
+        if: env.MODE == 'react' && (matrix.release == '1.15.3' || matrix.release == 'latest')
+        working-directory: panel
+        run: |
+          composer install --no-dev --no-interaction --no-scripts --no-plugins --prefer-dist
+          php ../tests/admin-laravel.php

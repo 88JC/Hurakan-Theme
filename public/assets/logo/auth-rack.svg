@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" color="#7c8cff" viewBox="0 0 440 490" aria-hidden="true">
+                                <defs>
+                                    <pattern id="rack-grid" width="80" height="40" patternUnits="userSpaceOnUse">
+                                        <path d="M0 20 40 0 80 20 40 40Z" fill="none" stroke="currentColor" opacity=".18"/>
+                                    </pattern>
+                                    <linearGradient id="rack-top" x2=".8" y2="1">
+                                        <stop stop-color="currentColor" stop-opacity=".85"/>
+                                        <stop offset="1" stop-color="currentColor" stop-opacity=".28"/>
+                                    </linearGradient>
+                                    <g id="rack-unit" stroke-linejoin="round">
+                                        <path d="M-118 0 0-59 118 0 0 59Z" fill="#131830"/>
+                                        <path d="M-118 0 0-59 118 0 0 59Z" fill="url(#rack-top)" stroke="currentColor"/>
+                                        <path d="M-118 0 0 59V94L-118 35Z" fill="#202747" stroke="currentColor"/>
+                                        <path d="M118 0 0 59V94L118 35Z" fill="#10152d" stroke="currentColor"/>
+                                        <g transform="translate(-102 25) skewY(26.565)">
+                                            <rect width="59" height="6" y="-3" rx="3" fill="#090d20"/>
+                                            <circle cx="74" r="3" fill="#59eac0"/><circle cx="84" r="3" fill="currentColor"/>
+                                        </g>
+                                        <path stroke="currentColor" stroke-width="3" opacity=".65" d="M22 59v15m7-19v15m7-18v15m7-19v15m7-18v15m7-19v15m7-18v15m7-19v15m7-18v15m7-19v15m7-18v15"/>
+                                    </g>
+                                </defs>
+                                <path d="M0 0h440v490H0Z" fill="url(#rack-grid)"/>
+                                <g stroke="currentColor" fill="none" opacity=".75">
+                                    <path d="M-10 235 120 300 40 340 140 390M450 255 320 320 400 360 300 410M220 320 60 400v90M220 335 380 415v75M0 120 80 160 40 180 130 225M440 100 320 160 360 180 270 225"/>
+                                    <path d="M40 310 220 220 400 310 220 400Z" stroke-dasharray="4 6"/>
+                                </g>
+                                <g fill="currentColor">
+                                    <circle cx="140" cy="390" r="4"/><circle cx="300" cy="410" r="4"/><circle cx="80" cy="160" r="4"/><circle cx="320" cy="160" r="4"/>
+                                </g>
+                                <use href="#rack-unit" x="220" y="262"/>
+                                <use href="#rack-unit" x="220" y="207"/>
+                                <use href="#rack-unit" x="220" y="152"/>
+                                <g transform="translate(220 152) scale(1.18 .7)" stroke="#edf0ff" stroke-width="4" fill="none">
+                                    <ellipse cx="-12" rx="7" ry="28"/><ellipse cx="12" rx="7" ry="28"/><ellipse rx="32" ry="7"/>
+                                </g>
+                            </svg>

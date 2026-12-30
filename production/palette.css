@@ -1,0 +1,111 @@
+/* Both Panel button implementations expose the same tone. Power controls use their own settings. */
+:is(#app, .hk-modal) button[data-hk-tone]:not([data-signal]) {
+    --fill:var(--hk-accent);
+    --hover:var(--hk-accent-hover);
+    --ink:var(--hk-bg-ground);
+    --edge:transparent;
+    background:var(--fill); color:var(--ink); border:1px solid var(--edge);
+    box-shadow:var(--hk-glass-edge);
+}
+:is(#app, .hk-modal) button[data-hk-tone][data-hk-secondary=true] {
+    --fill:var(--hk-btn-bg); --hover:var(--hk-btn-hover);
+    --ink:var(--hk-text); --edge:var(--hk-border);
+}
+:is(#app, .hk-modal) button[data-hk-tone=red]:not([data-signal]) {
+    --fill:var(--hk-danger); --hover:var(--hk-danger-hover); --ink:var(--hk-bg-ground); --edge:transparent;
+}
+:is(#app, .hk-modal) button[data-hk-tone=green]:not([data-signal]) {
+    --fill:var(--hk-online); --hover:var(--hk-online-hover);
+}
+:is(#app, .hk-modal) button[data-hk-tone]:not([data-signal]):enabled:hover { background:var(--hover); }
+:is(#app, .hk-modal) button[data-hk-tone]:not([data-signal]):disabled { opacity:.42; cursor:not-allowed; }
+/* The primary allocation is a status badge, rendered as a disabled button by Panel. */
+#app .hk-row button[class~="!bg-blue-600"]:disabled {
+    background:var(--hk-surface-active) !important; color:var(--hk-accent-text) !important;
+    border-color:var(--hk-border-subtle); opacity:1; cursor:default;
+}
+#app .hk-page .hk-panel > div:first-child p, .hk-modal .hk-panel > div:first-child p,
+#app .hk-page .hk-panel h3, #app .hk-page .hk-panel h4 { color:var(--hk-text); }
+#app .hk-page .hk-panel :is(label, .input-help, p:not(:first-child)),
+#app .hk-page .hk-row label, #app .hk-page > p, #app .hk-page-heading small,
+#app .hk-page p:is([class*="DatabasesContainer"],[class*="NetworkContainer"]),
+#app .hk-page .hk-panel > div:last-child p {
+    color:var(--hk-text-muted);
+}
+#app .hk-page .hk-panel .hk-invocation, #app .hk-page .hk-row code {
+    background:var(--hk-surface-active); color:var(--hk-text);
+}
+#app .hk-page :is(.hk-row,.hk-panel) :is(input,textarea,select):not([type=checkbox],[type=radio]) {
+    background:var(--hk-surface-active); border-color:var(--hk-border); color:var(--hk-text);
+}
+#app .hk-page :is(input,textarea)::placeholder, .hk-modal :is(input,textarea)::placeholder {
+    color:var(--hk-text-muted); opacity:1;
+}
+#app .hk-page :is(.hk-copy,.hk-nav-search) { background:var(--hk-btn-bg); color:var(--hk-text); }
+#app .hk-page .hk-copy:hover { background:var(--hk-btn-hover); }
+#app .hk-page .hk-launch:hover { background:var(--hk-accent-hover); }
+#app .hk-page .hk-events > div, #app:has(.hk-account-head) .hk-page .bg-gray-700 > div {
+    border-color:var(--hk-border-subtle); color:var(--hk-text);
+}
+#app .hk-page .hk-events > div:hover { background:var(--hk-surface-hover); }
+#app .hk-page .hk-browser input[type=checkbox] { accent-color:var(--hk-accent); border-color:var(--hk-border); }
+#app .hk-page .hk-browser input[type=checkbox]:checked { background-color:var(--hk-accent); }
+#app .hk-browser [class*="FileManagerBreadcrumbs"] { color:var(--hk-text-muted); }
+#app .hk-browser a[class*="FileManagerBreadcrumbs"] { color:var(--hk-text); }
+#app .hk-browser a[class*="FileManagerBreadcrumbs"]:hover { color:var(--hk-accent-text); }
+#app .hk-live-name h1, #app .hk-detail-graphs h3 { color:var(--hk-text); }
+#app .hk-detail-graphs .group { background:var(--hk-surface); border-color:var(--hk-border-subtle); }
+#app .hk-page :is(.hk-events,.bg-gray-700) .bg-gray-600 { background:var(--hk-surface-active); }
+#app .hk-page :is(.hk-events,.bg-gray-700) :is(.text-gray-400,p),
+#app .hk-page p.text-neutral-500 { color:var(--hk-text-muted); }
+#app .hk-page :is(.hk-events,.bg-gray-700) .text-gray-50 { color:var(--hk-text); }
+
+/* Floating UI tooltips, including long browser details in Account Activity. */
+body [role="tooltip"].bg-gray-900 {
+    background-color:var(--hk-surface-solid);
+    color:var(--hk-text);
+    border:1px solid var(--hk-border);
+    border-radius:var(--hk-radius-sm);
+    box-shadow:var(--hk-overlay-shadow);
+    max-width:min(24rem, calc(100vw - 12px));
+    overflow-wrap:anywhere;
+    z-index:100;
+}
+body [role="tooltip"] > .absolute.bg-gray-900 { background-color:var(--hk-surface-solid); }
+
+/* Old Modal and Headless UI Dialog mount outside the dashboard root. */
+body .hk-modal {
+    background:var(--hk-surface-solid); border:1px solid var(--hk-border-subtle);
+    box-shadow:var(--hk-overlay-shadow); color:var(--hk-text); color-scheme:dark;
+    border-radius:var(--hk-radius); font-family:var(--hk-font-sans);
+}
+/* Pterodactyl DialogFooter is rendered directly inside the dialog panel. */
+body .hk-modal > .bg-gray-700.rounded-b {
+    background:var(--hk-surface-hover-solid);
+    border-top:1px solid var(--hk-border-subtle);
+    border-radius:0 0 var(--hk-radius) var(--hk-radius);
+}
+.hk-modal :is(h1,h2,h3,h4,legend) { color:var(--hk-text); }
+.hk-modal :is(label,p,small,.input-help) { color:var(--hk-text-muted); }
+.hk-modal a { color:var(--hk-accent-text); }
+:is(#modal-portal,body) .hk-modal :is(input:not([type=checkbox],[type=radio]),select,textarea) {
+    background:var(--hk-surface-active); color:var(--hk-text);
+    border:1px solid var(--hk-border); border-radius:var(--hk-radius);
+}
+.hk-modal :is(input[type=checkbox],input[type=radio]) {
+    accent-color:var(--hk-accent); border-color:var(--hk-border); background-color:var(--hk-surface-active);
+}
+.hk-modal :is(input[type=checkbox],input[type=radio]):checked { background-color:var(--hk-accent); }
+.hk-modal form > div:has(input[type=checkbox] + label):not(.hk-panel) {
+    background:var(--hk-surface-hover-solid); border-color:var(--hk-border-subtle);
+}
+.hk-modal input[type=checkbox] + label { background:var(--hk-btn-hover); border-color:var(--hk-border); }
+:is(#modal-portal,body) .hk-modal input[type=checkbox]:checked + label { background:var(--hk-accent); border-color:var(--hk-accent); }
+:is(#modal-portal,body) .hk-modal p.input-help:not(.error) { color:var(--hk-text-muted); }
+.hk-modal input[type=checkbox] + label::before { background:var(--hk-text); border-color:var(--hk-text); }
+.hk-modal :focus-visible { outline:2px solid var(--hk-focus); outline-offset:2px; }
+:is(#app,.hk-modal) :is(input,textarea,select):focus { border-color:var(--hk-focus); }
+:is(#app,.hk-modal) .input-help.error, #app .hk-page .hk-panel p.input-help.error { color:var(--hk-danger); }
+:is(#app,.hk-modal) :is(input,textarea,select):is([aria-invalid=true],:has(~ .input-help.error)) {
+    border-color:var(--hk-danger);
+}

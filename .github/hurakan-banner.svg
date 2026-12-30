@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 300" width="1280" height="300" role="img" aria-labelledby="title">
+  <title id="title">Hurakan Theme for Pterodactyl Panel</title>
+  <defs>
+    <radialGradient id="sky" cy="0" r="95%">
+      <stop stop-color="#272e5d"/>
+      <stop offset=".6" stop-color="#10152e"/>
+      <stop offset="1" stop-color="#090b16"/>
+    </radialGradient>
+    <linearGradient id="violet" x2=".85" y2="1">
+      <stop stop-color="#c0cdff"/>
+      <stop offset=".5" stop-color="#8293ff"/>
+      <stop offset="1" stop-color="#6860ff"/>
+    </linearGradient>
+    <linearGradient id="fade">
+      <stop stop-color="#738cff" stop-opacity=".75"/>
+      <stop offset=".57" stop-color="#897aff" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#798fff" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1" fill="#abbcff" opacity=".13"/>
+    </pattern>
+    <clipPath id="frame"><rect width="1280" height="300" rx="22"/></clipPath>
+    <g id="waves" fill="none" stroke="url(#fade)" stroke-width="1.3">
+      <path d="M-30 5C144 12 140 356 404 246"/>
+      <path d="M-30 22C140 22 151 350 404 246"/>
+      <path d="M-30 39C136 32 162 344 404 246"/>
+      <path d="M-30 56C132 42 173 338 404 246"/>
+      <path d="M-30 73C128 52 184 332 404 246"/>
+      <path d="M-30 90C124 62 195 326 404 246"/>
+      <path d="M-30 107C120 72 206 320 404 246"/>
+      <path d="M-30 124C116 82 217 314 404 246"/>
+      <path d="M-30 141C112 92 228 308 404 246"/>
+      <path d="M-30 158C108 102 239 302 404 246"/>
+      <path d="M-30 175C104 112 250 296 404 246"/>
+      <path d="M-30 192C100 122 261 290 404 246"/>
+      <path d="M-30 209C96 132 272 284 404 246"/>
+      <path d="M-30 226C92 142 283 278 404 246"/>
+    </g>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1280" height="300" fill="url(#sky)"/>
+    <rect width="1280" height="300" fill="url(#dots)"/>
+    <use href="#waves"/>
+    <use href="#waves" transform="translate(1280 300) rotate(180)"/>
+    <g transform="translate(343 126)" stroke="url(#violet)" stroke-width="5.5" fill="none">
+      <ellipse cx="-18" rx="11" ry="42"/>
+      <ellipse cx="18" rx="11" ry="42"/>
+      <ellipse rx="49" ry="11"/>
+    </g>
+    <g font-family="Inter, Segoe UI, Arial, sans-serif">
+      <text x="414" y="155" fill="#f2f5ff" font-size="84" font-weight="700" letter-spacing="-3" textLength="572" lengthAdjust="spacingAndGlyphs">Hurakan <tspan fill="#a2b0ff">Theme</tspan></text>
+      <text x="644" y="213" text-anchor="middle" fill="#c1c9e8" font-size="21" font-weight="600" letter-spacing="8">PTERODACTYL PANEL</text>
+    </g>
+    <path stroke="#778aff" stroke-opacity=".65" d="M352 205h98m380 0h98"/>
+    <rect x=".75" y=".75" width="1278.5" height="298.5" rx="22" fill="none" stroke="#495484" stroke-opacity=".65" stroke-width="1.5"/>
+  </g>
+</svg>

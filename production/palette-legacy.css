@@ -1,0 +1,25 @@
+/* Keep legacy layouts and controls intact. */
+html body, body .content-wrapper, body .wrapper, body .bg-neutral-900 {
+    background-color: #090b15 !important;
+    color: #edf0fa;
+}
+body .main-sidebar, body .main-header .navbar, body .main-header .logo,
+body .main-footer, body .box, body .box-header, body .box-footer,
+body .bg-neutral-800, body .bg-neutral-700 {
+    background-color: #131727 !important;
+    color: #edf0fa !important;
+    border-color: #3c4666;
+}
+body .form-control, body .sidebar-menu > li.active > a, body .bg-neutral-600 {
+    background-color: #222a47 !important;
+    border-color: #69779f !important;
+    color: #edf0fa !important;
+}
+body .btn-primary, body .bg-primary-500, body .bg-primary-600 {
+    background-color: #8090ff !important;
+    border-color: #8090ff !important;
+    color: #090b15 !important;
+}
+body .btn-primary:hover, body .btn-primary:focus {
+    background-color: #a1acff !important;
+}

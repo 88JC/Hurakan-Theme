@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" fill="none">
+  <defs>
+    <linearGradient id="dusk" x2="0" y2="1">
+      <stop stop-color="#889bff" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#9358ff" stop-opacity=".04"/>
+    </linearGradient>
+    <linearGradient id="ridge">
+      <stop stop-color="#748aff" stop-opacity="0"/>
+      <stop offset=".55" stop-color="#748aff" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#b38cff" stop-opacity=".38"/>
+    </linearGradient>
+    <clipPath id="sun"><circle cx="720" cy="166" r="84"/></clipPath>
+    <path id="star" d="M0 -4V4M-4 0H4" stroke="#95b6ff" stroke-opacity=".48"/>
+  </defs>
+  <g fill="#9db4ff" opacity=".45">
+    <circle cx="589" cy="92" r="1.2"/><circle cx="820" cy="86" r="1"/>
+    <circle cx="508" cy="133" r="1"/><circle cx="759" cy="44" r="1"/>
+    <circle cx="910" cy="68" r="1.5"/><circle cx="385" cy="168" r="1"/>
+    <circle cx="609" cy="159" r="1"/><circle cx="846" cy="111" r="1"/>
+  </g>
+  <use href="#star" x="652" y="59"/><use href="#star" x="868" y="80"/>
+  <use href="#star" x="464" y="151"/>
+  <g clip-path="url(#sun)" fill="url(#dusk)">
+    <path d="M630 80H810V139H630ZM630 141H810V152H630ZM630 155H810V165H630ZM630 169H810V178H630ZM630 183H810V191H630ZM630 197H810V204H630ZM630 211H810V217H630ZM630 225H810V230H630Z"/>
+  </g>
+  <path d="M120 293L352 218 407 231 545 154 588 179 624 176 743 240 844 164 960 211V320H120Z" fill="#10162c" stroke="url(#ridge)"/>
+  <path d="M0 314L265 259 332 272 445 211 502 241 578 203 659 244 720 217 756 222 888 129 960 168V320H0Z" fill="#0c1021" stroke="url(#ridge)"/>
+  <path d="M0 314L333 293 446 265 490 274 552 240 646 280 755 247 812 201 860 202 960 155V320H0Z" fill="#090d1b" stroke="url(#ridge)"/>
+  <g stroke="url(#ridge)" stroke-width=".9" opacity=".7">
+    <path d="M300 307L447 274 494 284 555 252 645 291 760 259 818 213 867 216 960 172"/>
+    <path d="M342 320L450 287 499 297 560 266 645 304 769 273 827 228 877 232 960 195"/>
+    <path d="M392 320L453 302 503 313 565 285 645 320 779 289 837 246 889 251 960 218"/>
+    <path d="M511 320L572 307 600 320M729 320L791 309 851 267 907 276 960 251"/>
+    <path d="M816 320L869 293 929 307 960 291"/>
+  </g>
+</svg>

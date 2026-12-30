@@ -1,0 +1,8 @@
+{
+    "name": "Hurakan",
+    "theme_color": "#131729",
+    "background_color": "#080a14",
+    "icons": [
+        { "src": "public/assets/logo/hurakan-delta-color.png", "sizes": "1024x1024", "type": "image/png" }
+    ]
+}
