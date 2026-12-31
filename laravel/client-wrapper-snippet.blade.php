@@ -27,7 +27,7 @@
 @endif
 <link rel="preload" as="image" href="{{ asset('themes/hurakan/public/assets/logo/hurakan-delta-color.png') }}">
 <script defer src="{{ asset('themes/hurakan/src/js/background.js') }}?v=3"></script>
-<script defer src="{{ asset('themes/hurakan/src/js/theme.js') }}?v=4"></script>
+<script defer src="{{ asset('themes/hurakan/src/js/theme.js') }}?v=6"></script>
 @if(request()->is('server/*') && $ui['font_family'] !== 'mono')
     <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ asset('themes/hurakan/fonts/'.($ui['font_family'] === 'fira' ? 'fira-code' : 'jetbrains-mono').'.woff2') }}">
 @endif
@@ -35,14 +35,14 @@
 <link rel="stylesheet" href="{{ asset('themes/hurakan/src/css/pterodactyl.css') }}?v=12">
 @if(request()->is('admin', 'admin/*'))
     <link rel="stylesheet" href="{{ asset('themes/hurakan/font-awesome/css/font-awesome.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('themes/hurakan/src/css/admin-panel.css') }}?v=33">
-    <script defer src="{{ asset('themes/hurakan/src/js/admin-navigation.js') }}?v=4"></script>
+    <link rel="stylesheet" href="{{ asset('themes/hurakan/src/css/admin-panel.css') }}?v=34">
+    <script defer src="{{ asset('themes/hurakan/src/js/admin-navigation.js') }}?v=5"></script>
 @else
     <link rel="stylesheet" href="{{ asset('themes/hurakan/src/css/shared.css') }}?v=3">
-    <link rel="stylesheet" href="{{ asset('themes/hurakan/src/css/editor.css') }}?v=5">
-    <link rel="stylesheet" href="{{ asset('themes/hurakan/src/css/client.css') }}?v=31">
+    <link rel="stylesheet" href="{{ asset('themes/hurakan/src/css/editor.css') }}?v=7">
+    <link rel="stylesheet" href="{{ asset('themes/hurakan/src/css/client.css') }}?v=34">
 @endif
-<link rel="stylesheet" href="{{ asset('themes/hurakan/src/css/preferences.css') }}?v=8">
+<link rel="stylesheet" href="{{ asset('themes/hurakan/src/css/preferences.css') }}?v=10">
 <style>
     :root {
         @auth

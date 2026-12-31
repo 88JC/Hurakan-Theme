@@ -287,12 +287,6 @@ body.bg-neutral-900 { min-height:100vh; min-height:100dvh; margin:0; color:var(-
 #app .hk-page a[href*="/files/new"] button {
     color:var(--hk-bg-ground); background:var(--hk-accent); border-color:transparent;
 }
-#app .hk-page div:has(> a[href*="/files/edit#"]),
-#app .hk-page div:has(> a[href*="/files#"]) {
-    border-bottom:1px solid var(--hk-border-subtle); margin:0;
-}
-#app .hk-page div:has(> a[href*="/files/edit#"]):hover,
-#app .hk-page div:has(> a[href*="/files#"]):hover { background:var(--hk-surface-selected); }
 #app .hk-page a[href*="/files/edit#"] svg, #app .hk-page a[href*="/files#"] svg { color:var(--hk-accent-text); }
 
 #app .hk-page.hk-live .grid:has(> .hk-resources) { display:flex; flex-direction:column; gap:0; }
@@ -394,7 +388,6 @@ body:has(.hk-expanded) { overflow:hidden; }
 @media (max-width:345px) {
     #app .hk-page div:has(> a[href*="/files/new"]) button { padding-inline:5px; font-size:11px; }
 }
-#app .hk-links:not(.compact) a[href^="/admin/servers/view/"]::after { content:"Manage server"; }
 #app .hk-resources .resource-chart:not(:has(polyline[points*=" "])) polygon { display:none; }
 #app .hk-page-heading ~ div:has(> button:only-child) > button:only-child:not(.danger):not([disabled]) {
     border-radius:var(--hk-radius);
@@ -462,20 +455,45 @@ body:has(.hk-expanded) { overflow:hidden; }
 .hk-links { padding:10px; border-radius:0 var(--hk-radius) var(--hk-radius) 0; border-color:var(--hk-border); }
 #app .hk-links :is(a,.hk-nav-search) {
     display:flex; align-items:center; gap:12px; padding-inline:14px; flex:none;
-    color:var(--hk-text-muted); font-size:14px; font-weight:600; min-height:44px;
-    border:1px solid transparent; border-top-color:rgba(180,189,214,.14);
-    border-radius:var(--hk-radius); margin:3px 0; text-decoration:none;
+    color:var(--hk-text-muted); font-size:14px; font-weight:600; min-height:42px;
+    border:0; border-radius:var(--hk-radius); margin:1px 0; text-decoration:none;
+    transition:background-color .15s, color .15s;
 }
 #app .hk-links :is(a,.hk-nav-search) svg { width:20px; height:20px; }
 #app .hk-links .hk-nav-search { width:100%; }
-#app .hk-links a.active, #app .hk-links .hk-nav-search:hover {
-    background:var(--hk-surface-active); border-color:rgba(var(--hk-accent-rgb),.5);
+#app .hk-links :is(a,.hk-nav-search):hover {
+    background:var(--hk-surface-hover-solid); color:var(--hk-text);
+}
+#app .hk-links a.active {
+    background:rgba(var(--hk-accent-rgb),.15); color:var(--hk-text);
+    box-shadow:inset 3px 0 var(--hk-accent);
 }
 #app .hk-links a.active svg { color:var(--hk-accent-text); }
 #app .hk-links header { min-height:36px; flex:none; margin-bottom:7px; font-weight:600; }
-#app .hk-links > a[href="/"] { margin-bottom:15px; }
-.hk-nav-space { flex:1 0 12px; border-bottom:1px solid var(--hk-border-subtle); margin:0 6px 6px; }
-#app .hk-links a[href^="/admin/servers/view/"] { order:1; }
+.hk-nav-scroll {
+    flex:1 1 auto; min-height:0; overflow-y:auto;
+    overscroll-behavior:contain; padding-bottom:6px; margin-bottom:6px;
+    border-bottom:1px solid var(--hk-border-subtle);
+}
+/* Keep overflow reachable by wheel, touch and keyboard on short screens. */
+@media (forced-colors:none) {
+    .hk-nav-scroll { scrollbar-width:none; }
+    .hk-nav-scroll::-webkit-scrollbar { display:none; }
+}
+.hk-nav-group { margin-top:8px; padding-top:5px; border-top:1px solid var(--hk-border-subtle); }
+.hk-nav-group:not(:has(a)) { display:none; }
+#app .hk-nav-group > button {
+    display:flex; align-items:center; justify-content:space-between; width:100%; min-height:34px;
+    padding:0 12px 0 10px; color:var(--hk-text-muted); background:transparent; border:0;
+    font-size:11px; letter-spacing:.09em; font-weight:600; text-transform:uppercase;
+}
+#app .hk-nav-group > button:hover { color:var(--hk-accent-text); }
+.hk-nav-group > button::after {
+    content:""; width:6px; height:6px; border:solid currentColor; border-width:0 1.5px 1.5px 0;
+    transform:rotate(-45deg); transition:transform .15s;
+}
+.hk-nav-group > button[aria-expanded=true]::after { transform:rotate(45deg); }
+.hk-nav-group > button[aria-expanded=false] + div { display:none; }
 /* Keep the Panel's keyboard search listener and the dashboard filter available. */
 #app .hk-links button.hk-nav-search[title="Search"] { display:none; }
 #app .hk-terminal-bar + div, #app .hk-live div:has(> .hk-terminal-bar) { min-width:0; }
@@ -497,6 +515,17 @@ body:has(.hk-expanded) { overflow:hidden; }
     body:has(.hk-links.compact) { --hk-side:76px; }
     #app .hk-links { display:flex; flex-direction:column; }
     #app .hk-links.compact :is(a,.hk-nav-search,header) { justify-content:center; padding:0; }
+    #app .hk-links.compact .hk-nav-group > button { display:none; }
+    #app .hk-links.compact .hk-nav-group > div { display:block; }
+    #app .hk-links.compact :is(a,.hk-nav-search) { min-height:44px; }
+    #app .hk-links:has(.hk-nav-group) :is(a,.hk-nav-search) {
+        min-height:clamp(30px, 5dvh - 7px, 42px);
+    }
+    .hk-nav-group {
+        margin-top:clamp(3px, 2dvh - 12px, 8px);
+        padding-top:clamp(1px, 2dvh - 15px, 5px);
+    }
+    #app .hk-nav-group > button { min-height:clamp(24px, 4dvh - 6px, 34px); }
     #app .hk-links.compact .hk-nav-search span { position:absolute; clip-path:inset(50%); }
     #app .hk-page { margin-top:32px; max-width: none; }
     #app .hk-page:has(.hk-dashboard-title), #app:has(.hk-dashboard-title) .hk-footer { max-width:1212px; margin-inline:auto; }
@@ -507,6 +536,8 @@ body:has(.hk-expanded) { overflow:hidden; }
 }
 @media(max-width:820px) {
     #app .hk-links.open { display:flex; flex-direction:column; }
+    #app .hk-links.open { padding-bottom:calc(10px + env(safe-area-inset-bottom)); }
+    #app .hk-links :is(a,.hk-nav-search,.hk-nav-group > button) { min-height:44px; }
     #app .bg-neutral-900.shadow-md.overflow-x-auto > div:has(> #logo) { padding-inline:10px; }
     #app #logo + div > :is(a,button) { padding-inline:9px; min-width:36px; }
     #app .hk-user-name { max-width:21vw; font-size:12px; }

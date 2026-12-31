@@ -57,13 +57,16 @@ TSX;
 }
 
 $changes['public/themes/hurakan/icons.svg'] = readSource(__DIR__ . '/icons.svg');
+$changes['public/themes/hurakan/material-icons.svg'] = readSource(__DIR__ . '/material-icons.svg');
+$changes['public/themes/hurakan/Material-Icon-Theme-MIT.txt'] = readSource(__DIR__ . '/../licenses/Material-Icon-Theme-MIT.txt');
+$changes['resources/scripts/components/hurakan/materialIcons.ts'] = readSource(__DIR__ . '/materialIcons.ts');
 $changes['public/themes/hurakan/terminal-horizon.svg'] = readSource(__DIR__ . '/terminal-horizon.svg');
 $changes['public/themes/hurakan/avatar.svg'] = readSource(__DIR__ . '/avatar.svg');
 $changes['resources/scripts/components/hurakan/serverSubtitle.ts'] = readSource(__DIR__ . '/serverSubtitle.ts');
 $changes['resources/scripts/components/hurakan/preferences.ts'] = readSource(__DIR__ . '/preferences.ts');
 // Webpack 5 no longer polyfills Node's path. Match the Panel's own file manager.
 $usePathe = str_contains(readSource("$root/resources/scripts/components/server/files/FileObjectRow.tsx"), "from 'pathe'");
-foreach (['Navigation', 'ServerCard', 'Workspace', 'ResourceStrip', 'ConsoleTools', 'Icon', 'FileBrowser', 'ImagePreview', 'FileMenu', 'BackupForm', 'Endpoint'] as $component) {
+foreach (['Navigation', 'ServerCard', 'Workspace', 'EditorTools', 'Devices', 'ResourceStrip', 'ConsoleTools', 'Icon', 'FileIcon', 'FileBrowser', 'ImagePreview', 'FileMenu', 'BackupForm', 'Endpoint'] as $component) {
     $tsx = readSource(__DIR__ . "/$component.tsx");
     $changes["resources/scripts/components/hurakan/$component.tsx"] = $usePathe
         ? str_replace("from 'path'", "from 'pathe'", $tsx)
@@ -235,6 +238,8 @@ TSX],
 TSX],
 ]);
 hurakanEdit('routers/routes.ts', [
+    ["import AccountOverviewContainer from", "import AccountDevices from '@/components/hurakan/Devices';\nimport AccountOverviewContainer from"],
+    ["component: AccountOverviewContainer,\n            exact: true,", "component: AccountOverviewContainer,\n            exact: true,\n        },\n        {\n            path: '/devices',\n            name: 'Devices',\n            component: AccountDevices,"],
     ["@/components/server/files/FileEditContainer", "@/components/hurakan/Workspace"],
 ]);
 hurakanEdit('components/elements/CodemirrorEditor.tsx', [
@@ -357,11 +362,11 @@ const match = useRouteMatch();
     }
 TSX],
     ['className={styles.file_row}', 'className={styles.file_row + " hk-file-row"}'],
-    [<<<'TSX'
+    [["import Icon from '@/components/hurakan/Icon';", <<<'TSX'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faFileAlt, faFileArchive, faFileImport, faFolder } from '@fortawesome/free-solid-svg-icons';
-TSX, "import Icon from '@/components/hurakan/Icon';"],
-    [<<<'TSX'
+TSX], "import FileIcon from '@/components/hurakan/FileIcon';"],
+    [[<<<'TSX'
                 {file.isFile ? (
                     <FontAwesomeIcon
                         icon={file.isSymlink ? faFileImport : file.isArchiveType() ? faFileArchive : faFileAlt}
@@ -371,8 +376,9 @@ TSX, "import Icon from '@/components/hurakan/Icon';"],
                 )}
 TSX, <<<'TSX'
                 <Icon name={!file.isFile ? 'folder' : file.isSymlink ? 'external' : file.isArchiveType() ? 'archive' : file.isEditable() ? 'file' : 'binary'}/>
-TSX, "isImage(file) ? 'image'"],
-    ["file.isSymlink ? 'external' : file.isArchiveType()", "file.isSymlink ? 'external' : isImage(file) ? 'image' : file.isArchiveType()"],
+TSX, <<<'TSX'
+                <Icon name={!file.isFile ? 'folder' : file.isSymlink ? 'external' : isImage(file) ? 'image' : file.isArchiveType() ? 'archive' : file.isEditable() ? 'file' : 'binary'}/>
+TSX], '                <FileIcon name={file.name} file={file}/>'],
     ['{file.name}</div>', <<<'TSX'
 {file.name}</div>
             <code className="hk-file-mode">{file.mode}</code>
@@ -516,6 +522,8 @@ TSX,
 ];
 $powerLogger = 'const handlePowerChangeEvent = createPowerLogger(terminal, TERMINAL_PRELUDE);';
 hurakanEdit('components/server/console/Console.tsx', [
+    ["import { FitAddon }", "import { highlightLog } from '@/components/hurakan/ConsoleTools';\nimport { FitAddon }", 'import { highlightLog }'],
+    ["(prelude ? TERMINAL_PRELUDE : '') + line.replace", "(prelude ? TERMINAL_PRELUDE : '') + highlightLog(line).replace"],
     ["import React", "import { prompt as terminalPrompt, terminalOptions } from '@/components/hurakan/preferences';\nimport React"],
     ['new Terminal({ ...terminalProps })', 'new Terminal({ ...terminalProps, ...terminalOptions })'],
     ['const command = e.currentTarget.value;', <<<'TSX'

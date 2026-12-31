@@ -23,11 +23,43 @@
     let mobileOpen = reloading && mobile.matches && preference(mobileKey, false);
     if (!mobileOpen) remember(mobileKey, false);
 
-    // Keep AdminLTE's layout and scrolling, without its automatic expand-on-hover.
+    // Retain the Panel's routes, active states and logout confirmation.
     rail.id = 'hk-admin-navigation';
     rail.setAttribute('aria-label', 'Navigation');
     toggle.removeAttribute('data-toggle');
     toggle.setAttribute('aria-controls', rail.id);
+    const list = rail.querySelector('.sidebar-menu');
+    const tools = document.getElementById('hk-admin-utilities').content.cloneNode(true);
+    const logout = tools.querySelector('button');
+    logout.addEventListener('click', () => {
+        if (mobile.matches) close();
+        document.getElementById('logoutButton').click();
+    });
+    list.after(tools);
+    const groups = Array.from(list.querySelectorAll('li.header'), (heading, index) => {
+        const rows = [];
+        for (let row = heading.nextElementSibling; row && !row.classList.contains('header'); row = row.nextElementSibling) {
+            row.id ||= 'hk-admin-group-' + index + '-' + rows.length;
+            rows.push(row);
+        }
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = heading.textContent.trim();
+        button.setAttribute('aria-controls', rows.map(row => row.id).join(' '));
+        heading.replaceChildren(button);
+        const key = 'hurakan.admin.group.' + button.textContent;
+        let expanded = rows.some(row => row.classList.contains('active')) || preference(key, true);
+        function update() {
+            button.setAttribute('aria-expanded', String(expanded));
+            rows.forEach(row => { row.hidden = !expanded && (mobile.matches || !compact); });
+        }
+        button.addEventListener('click', () => {
+            expanded = !expanded;
+            remember(key, expanded);
+            update();
+        });
+        return update;
+    });
     const links = rail.querySelectorAll('.sidebar-menu a');
     links.forEach(link => {
         link.title = link.textContent.trim();
@@ -40,6 +72,7 @@
         const folded = !small && compact;
         document.body.classList.toggle('hk-admin-compact', folded);
         document.body.classList.toggle('hk-admin-open', open);
+        groups.forEach(update => update());
         rail.inert = small && !open;
         menu.setAttribute('aria-expanded', String(open));
         toggle.setAttribute('aria-expanded', String(small ? open : !folded));
@@ -47,6 +80,13 @@
         toggle.setAttribute('aria-label', toggle.title);
         toggle.querySelector('use').setAttribute('href', '/themes/hurakan/icons.svg#i-' + (small ? 'close' : 'columns'));
         if (open) toggle.focus();
+        const active = list.querySelector('a[aria-current="page"]');
+        if (active && (!small || open)) requestAnimationFrame(() => {
+            const box = list.getBoundingClientRect();
+            const row = active.getBoundingClientRect();
+            if (row.bottom > box.bottom) list.scrollTop += row.bottom - box.bottom + 6;
+            else if (row.top < box.top) list.scrollTop -= box.top - row.top + 6;
+        });
     }
     function setMobileOpen(value) {
         mobileOpen = value;
@@ -70,7 +110,7 @@
         if (!document.body.classList.contains('hk-admin-open')) return;
         if (event.key === 'Escape') close();
         if (event.key !== 'Tab') return;
-        const last = links[links.length - 1];
+        const last = logout;
         if (event.shiftKey ? document.activeElement === toggle : document.activeElement === last) {
             event.preventDefault();
             (event.shiftKey ? last : toggle).focus();

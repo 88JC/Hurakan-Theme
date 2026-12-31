@@ -145,6 +145,7 @@ foreach ([$admin, $client, $routes] as $file) {
             throw new RuntimeException('Missing admin controller import');
         }
         $lf = insertOnce($lf, "Route::get('/', [Admin\BaseController::class", $actions);
+        $lf = preg_replace('~^Route::(?:get|post)\(\'/hurakan/(?:search|tools/\{page\})\', \[Admin\\\\HurakanToolsController::class,[^\n]*\n~m', '', $lf);
         $lf = insertOnce($lf, "Route::get('/', [Admin\BaseController::class", <<<'PHP'
 Route::post('/hurakan/mail', [Admin\HurakanAdminController::class, 'mail'])->middleware('throttle:10,1')->name('admin.hurakan.mail');
 PHP);
@@ -163,6 +164,7 @@ PHP);
                 $lf = str_replace($menu . "\n", '', $lf);
                 $lf = insertOnce($lf, "                    </ul>\n                </section>\n            </aside>", $group);
             }
+            $lf = str_replace("                        @include('admin.hurakan-tool-links')\n", '', $lf);
             $lf = str_replace('<span class="hidden-xs">{{ Auth::user()->name_first }} {{ Auth::user()->name_last }}</span>',
                 '<span class="hidden-xs">{{ Auth::user()->username }}</span>', $lf);
         }
@@ -204,6 +206,23 @@ BLADE, $lf);
     $changes[$file] = str_contains($source, "\r\n") ? str_replace("\n", "\r\n", $lf) : $lf;
 }
 
+// Retire the optional admin tools on upgrades, using the regular backup plan.
+if (is_file("$root/app/Services/HurakanTools.php")) {
+    $console = 'app/Console/Kernel.php';
+    $changes[$console] = preg_replace('~^\h*\$schedule->command\(\'hurakan:check\'\)->everyMinute\(\)->withoutOverlapping\(15\)->runInBackground\(\);\R~m', '', readSource("$root/$console"));
+    foreach ([
+        'app/Services/HurakanTools.php',
+        'app/Console/Commands/HurakanCheck.php',
+        'app/Http/Controllers/Admin/HurakanToolsController.php',
+        'resources/views/admin/hurakan-tools.blade.php',
+        'resources/views/admin/hurakan-tool-links.blade.php',
+        'resources/views/admin/hurakan-extensions.blade.php',
+        'public/themes/hurakan/src/js/tools.js',
+        'public/themes/hurakan/src/css/tools.css',
+    ] as $retired) {
+        $changes[$retired] = null;
+    }
+}
 $kernel = 'app/Http/Kernel.php';
 $changes[$kernel] = insertOnce(readSource("$root/$kernel"), '            LanguageMiddleware::class,',
     '            \Pterodactyl\Http\Middleware\HurakanMaintenance::class, // Web');
@@ -212,6 +231,10 @@ $changes[$kernel] = insertOnce($changes[$kernel], '            SubstituteClientB
 $base = 'routes/base.php';
 $changes[$base] = insertOnce(readSource("$root/$base"), "Route::get('/{react}'",
     "Route::get('/hurakan/notifications', Base\\HurakanNotifications::class)->name('hurakan.notifications');");
+$changes[$base] = insertOnce($changes[$base], "Route::get('/{react}'", <<<'PHP'
+Route::match(['get','post'], '/hurakan/devices', [\Pterodactyl\Services\HurakanDevices::class, 'manage'])->middleware('throttle:30,1')->name('hurakan.devices');
+Route::post('/hurakan/markdown', [Base\HurakanNotifications::class, 'markdown'])->middleware('throttle:30,1')->name('hurakan.markdown');
+PHP);
 
 // Keep the Panel's owner/node bindings and links, replacing only their presentation.
 $about = 'resources/views/admin/servers/view/index.blade.php';
@@ -270,6 +293,7 @@ foreach ([
     'app/Services/HurakanTheme.php' => 'laravel/HurakanTheme.php',
     'app/Http/Middleware/HurakanMaintenance.php' => 'laravel/HurakanMaintenance.php',
     'app/Http/Controllers/Base/HurakanNotifications.php' => 'laravel/HurakanNotifications.php',
+    'app/Services/HurakanDevices.php' => 'laravel/HurakanDevices.php',
     'resources/views/hurakan-maintenance.blade.php' => 'laravel/maintenance.blade.php',
     'resources/views/admin/hurakan-options.blade.php' => 'laravel/options.blade.php',
     'public/themes/hurakan/src/js/theme.js' => 'production/theme-runtime.js',

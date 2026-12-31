@@ -17,6 +17,44 @@ interface Props { server?: string }
 
 const shortcutNames = ['Dashboard', 'Console', 'Files', 'Databases', 'Schedules', 'Users', 'Backups', 'Network', 'Startup'];
 
+function NavGroup({ label, children }: React.PropsWithChildren<{ label: string }>) {
+    const [expanded, setExpanded] = useState(true);
+    const { pathname } = useLocation();
+    const links = React.useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        if (links.current?.querySelector('a.active')) setExpanded(true);
+    }, [pathname]);
+    return <section className="hk-nav-group" aria-label={label}>
+        <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{label}</button>
+        <div ref={links}>{children}</div>
+    </section>;
+}
+
+// Keep the router's Can wrappers intact so permissions continue to update live.
+function serverGroups(children: React.ReactNode) {
+    const server: React.ReactNode[] = [];
+    const configuration: React.ReactNode[] = [];
+    let manage: React.ReactNode;
+    function add(item: React.ReactNode) {
+        if (!React.isValidElement<{ href?: string; children?: React.ReactNode }>(item)) return;
+        if (item.type === 'div' || item.type === React.Fragment) {
+            React.Children.forEach(item.props.children, add);
+        } else if (item.type === 'a' && item.props.href?.startsWith('/admin/servers/view/')) {
+            manage = <a href={item.props.href} target="_blank" rel="noopener noreferrer" title="Manage Server">
+                <Icon name="external"/><span>Manage Server</span>
+            </a>;
+        } else {
+            const link = item.type === Can ? item.props.children : item;
+            const title = React.isValidElement<{ title?: string }>(link) ? link.props.title : undefined;
+            const group = title && ['Network', 'Startup', 'Settings', 'Activity'].includes(title)
+                ? configuration : server;
+            group.push(item);
+        }
+    }
+    React.Children.forEach(children, add);
+    return { server, configuration, manage };
+}
+
 export default function Navigation({ server, children }: React.PropsWithChildren<Props>) {
     const location = useLocation();
     const [open, setOpen] = useState(false);
@@ -67,6 +105,8 @@ export default function Navigation({ server, children }: React.PropsWithChildren
     }, [open]);
     const servers = <NavLink exact title="Servers" to="/"><NavLabel name="Servers"/></NavLink>;
     const account = <NavLink title="Account" to="/account"><NavLabel name="Account"/></NavLink>;
+    const admin = rootAdmin && <a title="Admin Panel" href="/admin"><NavLabel name="Admin Panel"/></a>;
+    const groups = server ? serverGroups(children) : null;
     return <>
         {open && <button className="hk-shade" aria-label="Close menu" onClick={() => setOpen(false)}/>}
         <aside ref={rail} className={'hk-links' + (open ? ' open' : '') + (compact ? ' compact' : '')} aria-label="Navigation">
@@ -75,15 +115,25 @@ export default function Navigation({ server, children }: React.PropsWithChildren
                     onClick={() => setCompact(!compact)}><Icon name="columns"/></button>
                 <button className="hk-dismiss" aria-label="Close navigation" onClick={() => setOpen(false)}><Icon name="close"/></button>
             </header>
-            <NavLink exact title="Dashboard" to="/"><NavLabel name="Dashboard"/></NavLink>
-            {server && children}
-            <div className="hk-nav-space"/>
-            {preferences.links?.map(({url, label, icon}, index) => (
-                <a href={url} key={index} target="_blank" rel="noopener noreferrer" title={label}>
-                    <Icon name={icon}/><span>{label}</span>
-                </a>
-            ))}
-            {rootAdmin && <a title="Admin Panel" href="/admin"><NavLabel name="Admin Panel"/></a>}
+            <div className="hk-nav-scroll">
+                <NavLink exact title="Dashboard" to="/"><NavLabel name="Dashboard"/></NavLink>
+                {groups && <>
+                    <NavGroup label="Server">{groups.server}</NavGroup>
+                    <NavGroup label="Configuration">{groups.configuration}</NavGroup>
+                </>}
+                {rootAdmin && groups && <NavGroup label="Administration">
+                    {groups.manage}
+                    {admin}
+                </NavGroup>}
+                {!!preferences.links?.length && <NavGroup label="Links">
+                    {preferences.links.map(({url, label, icon}, index) => (
+                        <a href={url} key={index} target="_blank" rel="noopener noreferrer" title={label}>
+                            <Icon name={icon}/><span>{label}</span>
+                        </a>
+                    ))}
+                </NavGroup>}
+            </div>
+            {!server && admin}
             {account}
             <button className="hk-nav-search" type="button" title="Shortcuts" aria-haspopup="dialog" onClick={showShortcuts}>
                 <Icon name="keyboard"/><span>Shortcuts</span>

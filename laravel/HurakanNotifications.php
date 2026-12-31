@@ -6,9 +6,21 @@ use Illuminate\Http\Request;
 use Pterodactyl\Contracts\Repository\SettingsRepositoryInterface;
 use Pterodactyl\Models\Backup;
 use Pterodactyl\Services\HurakanTheme;
+use Pterodactyl\Services\HurakanDevices;
+use Illuminate\Support\Str;
 
 class HurakanNotifications
 {
+    public function markdown(Request $request)
+    {
+        abort_unless($request->user(), 403);
+        $data = $request->validate(['text'=>'required|string|max:262144']);
+        $html = Str::markdown($data['text'], [
+            'html_input'=>'escape', 'allow_unsafe_links'=>false, 'max_nesting_level'=>32,
+        ]);
+        return response()->json(['html'=>$html])->header('Cache-Control','private, no-store');
+    }
+
     public function __invoke(Request $request, HurakanTheme $theme, SettingsRepositoryInterface $settings)
     {
         $user = $request->user();
@@ -16,6 +28,7 @@ class HurakanNotifications
         $values = $theme->snapshot();
         if (!$values['options']['notifications']) return response()->json([]);
         $items = json_decode($settings->get('hurakan::history', '[]'), true);
+        $items = array_merge(app(HurakanDevices::class)->notices($user), $items);
         if ($notice = $theme->notice($values)) array_unshift($items, $notice);
         if ($maintenance = $theme->maintenance()) {
             array_unshift($items, ['title' => 'Maintenance', 'text' => $maintenance['message'], 'at' => '']);

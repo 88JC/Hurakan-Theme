@@ -6,6 +6,7 @@ import { encodePathSegments } from '@/helpers';
 import { usePermissions } from '@/plugins/usePermissions';
 import { ServerContext } from '@/state/server';
 import Icon from './Icon';
+import FileIcon from './FileIcon';
 import ImagePreview, { isImage } from './ImagePreview';
 
 export default function FileBrowser({ files, children }: React.PropsWithChildren<{ files?: FileObject[] }>) {
@@ -40,10 +41,10 @@ export default function FileBrowser({ files, children }: React.PropsWithChildren
             {read && <Link to={base + '#/'}><Icon name="folder"/>container</Link>}
             {read && directory !== '/' && <Link to={base + '#' + encodePathSegments(join(directory, '..'))}>..</Link>}
             {entries.map(file => {
+                const label = <><FileIcon name={file.name} file={file}/><span>{file.name}</span></>;
                 if (contents && isImage(file)) return <ImagePreview key={file.key} path={join(directory, file.name)} name={file.name}>
-                    <Icon name="image"/><span>{file.name}</span>
+                    {label}
                 </ImagePreview>;
-                const label = <><Icon name={file.isFile ? 'file' : 'folder'}/><span>{file.name}</span></>;
                 const href = base + (file.isFile ? '/edit' : '') + '#' + encodePathSegments(join(directory, file.name));
                 return (file.isFile ? contents && file.isEditable() : read)
                     ? <Link key={file.key} to={href} title={file.name}>{label}</Link>

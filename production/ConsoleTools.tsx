@@ -108,3 +108,13 @@ export default function ConsoleTools({terminal, serverId}: {terminal: Terminal; 
         {warnings && <pre className="hk-warnings" tabIndex={0}>{text || 'No warnings in the current buffer.'}</pre>}
     </div>;
 }
+
+const levels: Record<string,string> = {
+    INFO:'125;211;252', WARN:'251;191;36', WARNING:'251;191;36', ERROR:'248;113;113', DEBUG:'192;160;255',
+};
+export function highlightLog(line:string) {
+    // Preserve output already styled by the server.
+    if (line.includes('\x1b[')) return line;
+    return line.replace(/\b(INFO|WARN(?:ING)?|ERROR|DEBUG)\b/i,
+        label=>'\x1b[38;2;'+levels[label.toUpperCase()]+'m'+label+'\x1b[39m');
+}

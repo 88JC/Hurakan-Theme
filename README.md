@@ -13,7 +13,9 @@
 
 ## Demo
 
-![Server console with live logs, power controls, and resource usage](.github/screenshots/console.png)
+Select a server on the **Dashboard** to open its **Console**. The desktop screenshots below use a local Panel with simulated Wings data.
+
+![Server console with color-coded logs, power controls, and resource graphs](.github/screenshots/console.png)
 
 <details>
 <summary>View Screenshots</summary>
@@ -40,7 +42,13 @@ Select a server from **Dashboard**, then open **Files** to browse folders, uploa
 
 Select a server from **Dashboard**, open **Files**, then click a text file to edit it. Use the **Explorer** sidebar to open additional files in tabs.
 
-![Hurakan file editor with server.properties and eula.txt open in tabs](.github/screenshots/editor.png)
+![JSON editor with color swatches, file tabs, Explorer, and a minimap](.github/screenshots/editor.png)
+
+### Editor Tools
+
+Open a file and click **Tools** in the top bar to search files, restore a revision, or adjust editor preferences. Open a JSON file to see **Format JSON** or a Markdown file to see **Markdown preview**.
+
+![Editor tools with file search, find and replace, JSON formatting, file history, and Auto Save settings](.github/screenshots/editor-tools.png)
 
 ### Admin Overview
 
@@ -86,9 +94,11 @@ Open **Admin Panel → Hurakan Theme → Mail** and select **Resend API** as the
 
 - [x] Dark theme with responsive desktop and mobile layouts.
 - [x] Live server status and CPU, memory, and disk usage statistics.
-- [x] Customizable terminal with warning filters and downloadable console output.
+- [x] Console highlighting for INFO, WARN, WARNING, ERROR and DEBUG, with existing ANSI colors preserved.
 - [x] File Manager with grid and list views.
-- [x] VS Code-inspired editor with syntax highlighting and multiple tabs.
+- [x] Tabbed editor with clickable paths, unsaved markers, HEX/RGB swatches and optional Auto Save.
+- [x] File search (Ctrl+P), find and replace (Ctrl+H), JSON formatting and Markdown preview.
+- [x] Notification center, new browser alerts and session management in **Account → Devices**.
 - [x] Redesigned admin panel with node capacity and recent activity.
 - [x] Custom branding, backgrounds, accent colors, and glass effects.
 - [x] Collapsible navigation, keyboard shortcuts, and server quick actions.
@@ -148,6 +158,14 @@ If a build fails, the installer tries to restore the previous files and maintena
 
 On Panel 1.11–1.15, sign in as a root administrator and open **Admin Panel → Hurakan Theme**. For color-only installations, refresh the dashboard.
 
+## Editor and account
+
+In **Files**, open a text file and select **Tools** to adjust the font, tab size, wrapping and minimap. Auto Save starts off. When enabled, it saves existing files after 1.5 seconds of inactivity. Save new files manually first. If the remote copy changes, review the conflict before saving manually.
+
+**File history** keeps up to ten previous saves per file in memory until you leave or reload the editor. Restoring a revision pauses automatic writes for that file until you save manually. Keep separate backups for long-term recovery.
+
+**Account → Devices** lists recently seen browser sessions. The list and browser recognition use the Panel cache. Clearing it can cause a new sign-in alert. Enable email alerts here after configuring mail delivery. The notification bell also shows new sign-ins when notifications are enabled.
+
 ## Uninstallation
 
 Back up your Panel first. From the theme folder, run `bash uninstall.sh /var/www/pterodactyl --check` to verify the backups, then `bash uninstall.sh /var/www/pterodactyl` to restore the original files.
@@ -179,19 +197,6 @@ Legacy backups lack file hashes. Review the backup manually before restoring it.
 </details>
 
 ---
-
-## Releases
-
-Pushes to `main` publish one release for the highest version bump since the last stable release. GitHub Actions generates release notes and attaches `panel.tar.gz` and its SHA-256 checksum.
-
-| Commit example | Version change |
-| --- | --- |
-| `fix(files): align the menu` | Patch |
-| `feat(console): add log filters` | Minor |
-| `feat(api)!: remove a setting` | Major |
-| `docs: update installation steps` | No release |
-
-`perf:` and `revert:` also trigger a patch. A `BREAKING CHANGE:` footer triggers a major release. When squash merging, use the same format for the final commit.
 
 ## Documentation
 

@@ -39,7 +39,11 @@ $written = [];
 try {
     foreach ($pending as $file => $previous) {
         $written[$file] = $previous;
-        putFile("$root/$file", $changes[$file]);
+        if ($changes[$file] === null) {
+            if (!unlink("$root/$file")) throw new RuntimeException("Cannot remove retired file: $file");
+        } else {
+            putFile("$root/$file", $changes[$file]);
+        }
     }
 } catch (Throwable $error) {
     foreach (array_reverse($written, true) as $file => $previous) {
